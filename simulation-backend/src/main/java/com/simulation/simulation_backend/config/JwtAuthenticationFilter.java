@@ -4,12 +4,15 @@ import java.io.IOException;
 import java.util.List;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.simulation.simulation_backend.entity.UserRole;
 import com.simulation.simulation_backend.service.JwtService;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -34,14 +37,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String token = header.substring(7);
 
                 try{
-                    Long userId = jwtService.extractUserId(token);
+                    Claims claims = jwtService.extractAllClaims(token);
+                    Long userId = Long.parseLong(claims.getSubject());
+                    Object roleClaim = claims.get("role");
+                    UserRole role = UserRole.STUDENT;
+                    if (roleClaim != null) {
+                        try {
+                            role = UserRole.valueOf(roleClaim.toString());
+                        } catch (IllegalArgumentException ignored) {
+                            role = UserRole.STUDENT;
+                        }
+                    }
 
-                    
+                    var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+                    var authentication = UsernamePasswordAuthenticationToken.authenticated(userId.toString(), null, authorities);
 
-                    var authentication = UsernamePasswordAuthenticationToken.authenticated(userId.toString(), null, List.of());
-
-      
-                    
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }catch(JwtException | IllegalArgumentException ex){
                     SecurityContextHolder.clearContext();

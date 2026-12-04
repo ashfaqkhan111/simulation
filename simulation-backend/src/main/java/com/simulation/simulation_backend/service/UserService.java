@@ -1,6 +1,7 @@
 package com.simulation.simulation_backend.service;
 
 import com.simulation.simulation_backend.entity.User;
+import com.simulation.simulation_backend.entity.UserRole;
 import com.simulation.simulation_backend.dto.*;
 import com.simulation.simulation_backend.repository.UserRepository;
 import com.simulation.simulation_backend.exception.ResourceNotFoundException;
@@ -34,6 +35,7 @@ public class UserService {
             user.getUsername(),
             user.getEmail(),
             user.getFullName(),
+            user.getRole(),
             user.getCreatedAt(),
             user.getUpdatedAt()
         );
@@ -69,9 +71,10 @@ public class UserService {
 
         User user = new User();
 
-        user.setUsername(request.username());
-        user.setEmail(request.email());
-        user.setFullName(request.fullName());
+        user.setUsername(request.username().trim());
+        user.setEmail(request.email().trim());
+        user.setFullName(request.fullName() != null ? request.fullName().trim() : null);
+        user.setRole(UserRole.STUDENT);
 
         user.setPasswordHash(passwordEncoder.encode(request.password()));
 

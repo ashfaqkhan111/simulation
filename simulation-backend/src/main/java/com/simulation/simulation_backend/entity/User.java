@@ -25,6 +25,10 @@ private String passwordHash;
 @Column (name = "full_name")
 private String fullName;
 
+@Enumerated(EnumType.STRING)
+@Column (name = "role", nullable = false, columnDefinition = "varchar(32) default 'STUDENT'")
+private UserRole role = UserRole.STUDENT;
+
 @Column (name = "created_at", nullable = false)
 private LocalDateTime createdAt;
 
@@ -40,6 +44,9 @@ protected void onCreate(){
     LocalDateTime now = LocalDateTime.now();
     createdAt = now;
     updatedAt = now;
+    if (role == null) {
+        role = UserRole.STUDENT;
+    }
 }
 
 @PreUpdate
@@ -85,6 +92,14 @@ public String getFullName(){
 
 public void setFullName(String fullName){
     this.fullName = fullName;
+}
+
+public UserRole getRole(){
+    return role;
+}
+
+public void setRole(UserRole role){
+    this.role = role;
 }
 
 public LocalDateTime getCreatedAt(){

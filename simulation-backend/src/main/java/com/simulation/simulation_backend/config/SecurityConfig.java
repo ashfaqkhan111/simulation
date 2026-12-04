@@ -32,8 +32,7 @@ public class SecurityConfig {
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
-
-            // Return 401 when authentication is missing or invalid
+            
             .exceptionHandling(exception -> exception
                 .authenticationEntryPoint((request, response, authException) ->
                     response.sendError(
@@ -49,24 +48,35 @@ public class SecurityConfig {
                 )
             )
 
-            .authorizeHttpRequests(auth -> auth
-                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+.authorizeHttpRequests(auth -> auth
+    .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/auth/login",
-                    "/api/users"
-                    
-                ).permitAll()
+    .requestMatchers(
+        HttpMethod.POST,
+        "/api/auth/login",
+        "/api/auth/refresh"
+    ).permitAll()
 
-                .requestMatchers(HttpMethod.GET, "/api/users").denyAll()
+    .requestMatchers(
+        HttpMethod.GET,
+        "/", "/index.html", "/app.js", "/style.css",
+        "/lecturer.html", "/lecturer.js", "/lecturer.css",
+        "/favicon.ico"
+    ).permitAll()
 
-                .requestMatchers(HttpMethod.DELETE, "/api/users/**").denyAll()
+    // Only lecturers can register students; student self-registration is disabled
+    .requestMatchers(HttpMethod.POST, "/api/users").hasRole("LECTURER")
+    .requestMatchers("/api/lecturer/**").hasRole("LECTURER")
 
-                .requestMatchers("/api/ai/**").authenticated()
+    .requestMatchers(HttpMethod.GET, "/api/users").denyAll()
 
-                .anyRequest().authenticated()
-            )
+    .requestMatchers(HttpMethod.DELETE, "/api/users/**").denyAll()
+
+    .requestMatchers("/api/ai/**").authenticated()
+
+    .anyRequest().authenticated()
+)
+            
             .addFilterBefore(
                 jwtAuthenticationFilter,
                 UsernamePasswordAuthenticationFilter.class

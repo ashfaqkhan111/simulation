@@ -45,10 +45,18 @@ public class AuthService {
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Inalid uername/email or password");
             }
 
-            String accessToken = jwtService.generateToken(user.getId(), user.getUsername());
+            String accessToken = jwtService.generateToken(user.getId(), user.getUsername(), user.getRole());
 
             String refreshToken = refreshTokenService.createRefreshToken(user, jwtProperties.getRefreshTokenExpirationMs());
 
-            return  new LoginResponse(accessToken,refreshToken, "Bearer",jwtProperties.getAccessTokenExpirationMs()/1000);
+            return new LoginResponse(
+                    accessToken,
+                    refreshToken,
+                    "Bearer",
+                    jwtProperties.getAccessTokenExpirationMs() / 1000,
+                    user.getRole(),
+                    user.getUsername(),
+                    user.getFullName()
+            );
     }
 }
