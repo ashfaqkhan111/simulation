@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#142b43">
+    <title>Lecturer Portal | Student Registration | CHEMLAB</title>
+    <link rel="stylesheet" href="/lecturer.css">
+    <script src="/lecturer.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none">
+                        <path d="M18 6h12M21 6v14L10 39c-1 2 0 4 3 4h22c3 0 4-2 3-4L27 20V6"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M16 32h16M19 26h10"
+                              stroke="#43c98b" stroke-width="2.5"
+                              stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-row">
+                        <span class="brand-name">CHEMLAB</span>
+                        <span class="role-badge">LECTURER PORTAL</span>
+                    </div>
+                    <p class="brand-subtitle">STUDENT REGISTRATION MANAGEMENT</p>
+                </div>
+            </div>
+
+            <div class="user-actions">
+                <div class="user-meta">
+                    <span id="lecturerName" class="user-name">Loading...</span>
+                    <span id="lecturerEmail" class="user-email"></span>
+                </div>
+                <button type="button" id="logoutButton" class="btn btn-outline-light">
+                    Sign out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="page-header">
+            <div>
+                <h1>Student Registration</h1>
+                <p>
+                    Students cannot self-register. Upload an Excel or CSV roster for bulk registration,
+                    or add individual students below.
+                </p>
+            </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Registration summary">
+            <article class="stat-card">
+                <span class="stat-label">Total Registered Students</span>
+                <strong id="statTotalStudents" class="stat-value">0</strong>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">Last Bulk Upload Created</span>
+                <strong id="statLastCreated" class="stat-value stat-success">—</strong>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">Last Bulk Upload Failed</span>
+                <strong id="statLastFailed" class="stat-value stat-danger">—</strong>
+            </article>
+        </section>
+
+        <section class="workspace-grid">
+            <!-- Bulk Excel / CSV Upload -->
+            <article class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-label">BULK IMPORT</span>
+                        <h2>Upload Excel / CSV Roster</h2>
+                    </div>
+                    <button type="button" id="downloadTemplateBtn" class="btn btn-secondary">
+                        Download Excel Template
+                    </button>
+                </div>
+
+                <p class="card-description">
+                    Upload an <strong>.xlsx</strong>, <strong>.xls</strong>, or <strong>.csv</strong> file
+                    with columns: <code>username</code>, <code>email</code>, <code>fullName</code> (optional),
+                    and <code>password</code> (optional — blank cells auto-generate a strong 14-character password).
+                </p>
+
+                <form id="bulkUploadForm">
+                    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose or drop Excel or CSV file">
+                        <input
+                            type="file"
+                            id="fileInput"
+                            accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"
+                            hidden
+                        >
+                        <div class="dropzone-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+                                      stroke="currentColor" stroke-width="1.8"
+                                      stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <p class="dropzone-title">
+                            Drag &amp; drop your Excel or CSV file here, or <span class="link-text">browse</span>
+                        </p>
+                        <p class="dropzone-hint">Supports up to 10,000 student rows (max 20 MB)</p>
+                    </div>
+
+                    <div id="selectedFileBar" class="selected-file" hidden>
+                        <div>
+                            <strong id="selectedFileName"></strong>
+                            <span id="selectedFileSize" class="file-size"></span>
+                        </div>
+                        <button type="button" id="clearFileBtn" class="btn-link-danger">Remove</button>
+                    </div>
+
+                    <div id="bulkMessage" class="message" role="alert" aria-live="polite" hidden></div>
+
+                    <button type="submit" id="uploadBtn" class="btn btn-primary btn-full" disabled>
+                        <span id="uploadBtnText">Upload &amp; Register Students</span>
+                        <span id="uploadSpinner" class="spinner" hidden></span>
+                    </button>
+                </form>
+            </article>
+
+            <!-- Single Student Registration -->
+            <article class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-label">MANUAL ENTRY</span>
+                        <h2>Register Single Student</h2>
+                    </div>
+                </div>
+
+                <form id="singleStudentForm">
+                    <div class="form-group">
+                        <label for="studentUsername">Username / Student ID *</label>
+                        <input
+                            type="text"
+                            id="studentUsername"
+                            placeholder="e.g. stu2026001"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentEmail">Email Address *</label>
+                        <input
+                            type="email"
+                            id="studentEmail"
+                            placeholder="student@university.edu"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentFullName">Full Name</label>
+                        <input
+                            type="text"
+                            id="studentFullName"
+                            placeholder="e.g. Amina Rahman"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentPassword">Password (optional)</label>
+                        <input
+                            type="text"
+                            id="studentPassword"
+                            placeholder="Leave blank to auto-generate (min 12 chars if set)"
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div id="singleMessage" class="message" role="alert" aria-live="polite" hidden></div>
+
+                    <div id="generatedCredBox" class="cred-box" hidden>
+                        <div class="cred-box-header">
+                            <strong>Auto-Generated Password (save now — shown once)</strong>
+                            <button type="button" id="copySinglePasswordBtn" class="btn btn-sm btn-secondary">
+                                Copy
+                            </button>
+                        </div>
+                        <code id="generatedSinglePassword" class="cred-password"></code>
+                    </div>
+
+                    <button type="submit" id="singleSubmitBtn" class="btn btn-primary btn-full">
+                        <span id="singleSubmitText">Register Student</span>
+                        <span id="singleSpinner" class="spinner" hidden></span>
+                    </button>
+                </form>
+            </article>
+        </section>
+
+        <!-- Bulk Import Results -->
+        <section id="importResultsSection" class="card results-card" hidden>
+            <div class="card-header wrap-header">
+                <div>
+                    <span class="section-label">IMPORT REPORT</span>
+                    <h2>Bulk Registration Results</h2>
+                </div>
+                <div class="button-group">
+                    <button type="button" id="downloadCredsCsvBtn" class="btn btn-primary">
+                        Download Credentials CSV
+                    </button>
+                    <button type="button" id="downloadFullCsvBtn" class="btn btn-secondary">
+                        Download Full Report CSV
+                    </button>
+                </div>
+            </div>
+
+            <div class="report-toolbar">
+                <div id="reportSummaryPills" class="summary-pills"></div>
+                <div class="filter-tabs" role="tablist" aria-label="Filter import results">
+                    <button type="button" class="filter-tab active" data-filter="ALL">All</button>
+                    <button type="button" class="filter-tab" data-filter="CREATED">Created</button>
+                    <button type="button" class="filter-tab" data-filter="FAILED">Failed</button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Row</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Full Name</th>
+                            <th>Status</th>
+                            <th>Generated Password</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="importResultsBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Registered Students Directory -->
+        <section class="card directory-card">
+            <div class="card-header wrap-header">
+                <div>
+                    <span class="section-label">STUDENT DIRECTORY</span>
+                    <h2>Registered Students</h2>
+                </div>
+                <div class="directory-controls">
+                    <input
+                        type="search"
+                        id="searchInput"
+                        class="search-input"
+                        placeholder="Search username, name, or email..."
+                        aria-label="Search students"
+                    >
+                    <button type="button" id="refreshStudentsBtn" class="btn btn-secondary">
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div id="studentsMessage" class="message" role="alert" aria-live="polite" hidden></div>
+
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Registered On</th>
+                            <th class="actions-col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody">
+                        <tr>
+                            <td colspan="5" class="empty-cell">Loading students...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

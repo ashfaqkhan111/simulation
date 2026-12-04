@@ -108,7 +108,25 @@ loginForm.addEventListener("submit", async (event) => {
             sessionStorage.setItem("expiresIn", String(data.expiresIn));
         }
 
+        if (data.role) {
+            sessionStorage.setItem("userRole", data.role);
+        }
+
+        if (data.username) {
+            sessionStorage.setItem("username", data.username);
+        }
+
+        if (data.fullName) {
+            sessionStorage.setItem("fullName", data.fullName);
+        }
+
         passwordInput.value = "";
+
+        if (data.role === "LECTURER") {
+            showMessage("Welcome back, Lecturer! Opening the Student Registration Portal...", "success");
+            window.location.href = "/lecturer.html";
+            return;
+        }
 
         showMessage(
             "Login successful! Your authentication token is ready. " +
